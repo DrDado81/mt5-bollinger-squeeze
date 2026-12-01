@@ -10,7 +10,7 @@ Indicatore + Expert Advisor MQL5 per identificare gli squeeze delle Bande di Bol
 | `MQL5/Indicators/BBW.mq5` | `MQL5\Indicators\` |
 | `MQL5/Indicators/BBSqueeze.mq5` | `MQL5\Indicators\` |
 | `MQL5/Indicators/BBSqueezeDashboard.mq5` | `MQL5\Indicators\` |
-| `MQL5/Indicators/GoldUsdStrength.mq5` | `MQL5\Indicators\` |
+| `MQL5/Indicators/CurrencyStrengthDash.mq5` | `MQL5\Indicators\` |
 | `MQL5/Experts/BBSqueezeEA.mq5` | `MQL5\Experts\` |
 
 Compilare in MetaEditor (F7) prima l'indicatore, poi l'EA. L'EA **non** dipende dall'indicatore (calcola tutto internamente con la stessa logica dell'include comune), quindi indicatore ed EA danno sempre lo stesso squeeze a parità di parametri.
@@ -42,23 +42,23 @@ Pannello BW: blu normale, rosso squeeze valido, arancio squeeze corto / PRONTO; 
 
 Indicatore sul grafico che analizza la lista di simboli (aggiungere il suffisso del broker se serve; il DAX ha nomi diversi da broker a broker, default `D30EUR` (BCM Markets)). Colonne: Simbolo (clic = carica il simbolo nel grafico di lavoro, cioè l'altro grafico con l'indicatore BBW, mantenendone il timeframe), Fase, Barre di squeeze, BW sopra il minimo, ADR pip (20 giorni chiusi; per oro e indici in unità di prezzo), Spread/ADR % (spread medio delle ultime barre diviso range giornaliero medio: verde ≤5%, giallo ≤10%, rosso oltre). Ordine: BREAKOUT, PRE, SQUEEZE, PRONTO, VICINO; a parità, costo più basso prima. Per default mostra tutti i simboli (opzione "solo attivi" disponibile). Lo spread medio usa il campo `spread` delle barre registrato dal broker; se manca usa lo spread corrente.
 
-## Micro-dashboard `GoldUsdStrength.mq5`
+## Dashboard `CurrencyStrengthDash.mq5`
 
-Pannello compatto con colonne XAU e USD e un numero per riga: Forza, Momentum e Volatilità. Si aggiorna ogni `InpRefreshMs` ms (default 250) e a ogni tick del grafico, usando il prezzo attuale (barra in formazione inclusa). Calcola su `InpTF` (default M1), qualunque sia il timeframe del grafico. È autonomo: non usa include.
+Replica grafica della scheda STRENGTH di una dashboard di forza valutaria: barra del titolo, riquadro "REAL-TIME CURRENCY STRENGTH", una colonna per valuta (`InpColumns`, default `USD,EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU`; per esempio `USD,XAU` per vedere solo oro e dollaro) e quattro righe. Si aggiorna ogni `InpRefreshMs` ms (default 250) e a ogni tick del grafico, usando il prezzo attuale (barra in formazione inclusa). Calcola su `InpTF` (default M1), qualunque sia il timeframe del grafico. È autonomo: non usa include.
 
 | Riga | Lettura |
 |---|---|
-| **Forza** | 0 = neutro, ±1 = movimento normale, ±2 o più = forte. Verde sopra `InpNeutral`, rosso sotto −`InpNeutral`. |
-| **Momentum** | Scala 0–10, 5 = neutro. Verde sopra 6, rosso sotto 4. |
-| **Volatilità** | 1.0 = normale, 2.0 = doppia del normale (arancio da `InpVolHigh`). |
+| **Trend** | Nome della valuta colorato: verde = Strength positiva, rosso = negativa, grigio = neutra (entro ±`InpNeutral`). |
+| **Strength** | 0 = neutro, ±1 = movimento normale, ±2 o più = forte. Stesso colore del Trend. |
+| **Momentum** | Scala 0–10, 5 = neutro. |
+| **Volatility** | Variazione % quadratica media per barra delle ultime `InpVolShort` barre (oro più alto delle valute). |
 
-- **Dati**: lo storico prezzi del terminale MT5 su cui gira (broker collegato). Usa `XAUUSD` e i 7 cross con USD del paniere `InpBasket` (`EURUSD`, `GBPUSD`, `USDJPY`, `USDCHF`, `AUDUSD`, `NZDUSD`, `USDCAD`). Li aggiunge da solo al Market Watch. Se il broker usa nomi con suffisso, impostare `InpSuffix`. Una valuta senza simbolo viene esclusa dal paniere, con un messaggio nel log.
-- **Indice**: ogni valuta del paniere viene espressa in USD con un ln del prezzo, e USD vale 0. L'indice è il valore meno la media del paniere, cioè un paniere equipesato in stile DXY. L'oro entra nella media solo se `InpGoldInBasket = true`.
-- **Forza**: variazione dell'indice nelle ultime `InpStrLen` barre (default 5) fino al prezzo attuale, divisa per la variazione normale (scarto quadratico medio per barra delle ultime `InpVolLen` barre chiuse × √`InpStrLen`). In questo modo la stessa scala vale sia in sessioni tranquille sia in sessioni volatili.
+- **Dati**: lo storico prezzi del terminale MT5 su cui gira (broker collegato). Usa `XAUUSD` e i cross con USD (`EURUSD`, `GBPUSD`, `USDJPY`, `USDCHF`, `AUDUSD`, `NZDUSD`, `USDCAD`). Li aggiunge da solo al Market Watch. Se il broker usa nomi con suffisso, impostare `InpSuffix`. Una valuta senza simbolo viene esclusa, con un messaggio nel log.
+- **Indice**: ogni valuta viene espressa in USD con un ln del prezzo, e USD vale 0. L'indice è il valore meno la media del paniere `InpBasket` + USD, cioè un paniere equipesato in stile DXY. L'oro entra nella media solo se `InpGoldInBasket = true`.
+- **Strength**: variazione dell'indice nelle ultime `InpStrLen` barre (default 5) fino al prezzo attuale, divisa per la variazione normale (scarto quadratico medio per barra delle ultime `InpVolLen` barre chiuse × √`InpStrLen`).
 - **Momentum**: RSI(`InpMomLen`) dell'indice diviso 10.
-- **Volatilità**: scarto quadratico medio per barra delle ultime `InpVolShort` barre (barra in formazione inclusa) diviso quello normale.
 
-Descrive cosa sta succedendo adesso, non è una previsione. È una ricostruzione autonoma: le formule del vecchio "Currency Strength Suite" non sono note, quindi i valori non coincidono con i suoi.
+Descrive cosa sta succedendo adesso, non è una previsione. L'aspetto replica l'originale; le formule no, perché quelle del vecchio indicatore con licenza non sono note, quindi i valori non coincidono con i suoi.
 
 ## Logica EA (v1, da riallineare alle fasi quando l'indicatore è definitivo)
 
