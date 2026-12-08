@@ -1,7 +1,7 @@
 ﻿//+------------------------------------------------------------------+
 //|                                         CurrencyStrengthDash.mq5 |
-//|  Replica della scheda STRENGTH di una dashboard di forza delle   |
-//|  valute: righe Trend / Strength / Momentum / Volatility, una     |
+//|  Micro-dashboard di forza delle valute: righe Forza (grande),    |
+//|  Mom(entum) e Vol(atilità), intestazione colorata dal trend, una |
 //|  colonna per valuta (default USD e XAU; le altre valute del      |
 //|  paniere entrano comunque nel calcolo, senza colonna),           |
 //|  aggiornata in tempo reale (prezzo attuale incluso).             |
@@ -30,7 +30,7 @@
 //|  ridimensionamento dello schermo di Windows oltre il 100%.       |
 //+------------------------------------------------------------------+
 #property copyright   "Dario"
-#property version     "1.30"
+#property version     "1.40"
 #property description "Forza delle valute e dell'oro in tempo reale (Trend / Strength / Momentum / Volatility)"
 
 #property indicator_chart_window
@@ -67,6 +67,7 @@ input ENUM_DASH_POS   InpPos          = POS_TL;         // Posizione
 input int             InpX            = 10;             // Margine orizzontale (px)
 input int             InpY            = 25;             // Margine verticale (px)
 input int             InpFontSize     = 9;              // Dimensione testo
+input int             InpStrFontSize  = 16;             // Dimensione numeri della Forza
 input int             InpRefreshMs    = 250;            // Aggiornamento (millisecondi)
 
 //--- valuta espressa in USD
@@ -94,8 +95,6 @@ double g_str[], g_mom[], g_vol[];
 //--- stile
 const color  CLR_BG     = C'21,25,35';
 const color  CLR_BORDER = C'45,50,62';
-const color  CLR_TITLE  = C'30,35,47';
-const color  CLR_PANEL  = C'17,20,29';
 const color  CLR_LABEL  = C'200,204,212';
 const color  CLR_UP     = C'0,230,0';
 const color  CLR_DN     = C'235,30,30';
@@ -456,89 +455,89 @@ void TextPx(const string text, const int size, const bool bold, int &w, int &h)
   }
 
 //+------------------------------------------------------------------+
+//| Pannello minimo: etichette a sinistra, colonne di uguale         |
+//| larghezza con i valori centrati; la Forza in grande              |
+//+------------------------------------------------------------------+
 void Render()
   {
    int n  = ArraySize(g_col);
    int fs = InpFontSize;
-   int w, h, hN, hTitle, hSec;
+   int fb = MathMax(fs, InpStrFontSize);
+   int w, h, hN, hB;
 
 //--- misure ricavate dai testi reali
    TextPx("Ag", fs, false, w, hN);
-   int pad    = hN;
-   TextPx("Ag", fs + 3, true, w, hTitle);
-   TextPx("Ag", fs + 2, true, w, hSec);
-   int titleH = hTitle * 2 + hTitle / 2;
-   int secH   = hSec * 2 + hSec / 2;
-   int rowH   = hN * 2;
+   TextPx("Ag", fb, true,  w, hB);
+   int pad  = hN * 2 / 3;
+   int rowH = hN * 2;
+   int strH = hB + hN;
 
-   TextPx("Volatility", fs, false, w, h);
-   int labelW = w + pad * 2;
-   int colW   = 0;
-   TextPx("-10.0", fs, false, w, h);  colW = MathMax(colW, w);
+   int labelW = 0;
+   string row[3] = {"Forza", "Mom", "Vol"};
+   for(int r = 0; r < 3; r++)
+     {
+      TextPx(row[r], fs, false, w, h);
+      labelW = MathMax(labelW, w);
+     }
+   labelW += pad;
+   int colW = 0;
+   TextPx("-10.0", fb, true,  w, h);  colW = MathMax(colW, w);
+   TextPx("0.000", fs, false, w, h);  colW = MathMax(colW, w);
    TextPx("WWW",   fs, true,  w, h);  colW = MathMax(colW, w);
    colW += pad * 2;
 
-   int titleW, statW, secW;
-   TextPx("CURRENCY STRENGTH", fs + 3, true, titleW, h);
-   TextPx("Loading XAU", fs, false, statW, h);
-   TextPx("REAL-TIME CURRENCY STRENGTH", fs + 2, true, secW, h);
+   int W   = pad * 2 + labelW + colW * n;
+   int H   = pad + rowH + strH + rowH * 2 + pad / 2;
+   int chW = (int)ChartGetInteger(0, CHART_WIDTH_IN_PIXELS);
+   int chH = (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS);
+   int x0  = (InpPos == POS_TR || InpPos == POS_BR) ? chW - W - InpX : InpX;
+   int y0  = (InpPos == POS_BL || InpPos == POS_BR) ? chH - H - InpY : InpY;
+   int xl  = x0 + pad;
+   int xc  = xl + labelW + colW / 2;   // centro della prima colonna
 
-   int inner  = MathMax(labelW + colW * n, secW + pad);   // contenuto del riquadro interno
-   int W      = MathMax(inner + pad * 3, titleW + statW + pad * 4);
-   int panelH = secH + rowH * 4 + pad / 2;
-   int H      = titleH + pad + panelH + pad;
-   int chW    = (int)ChartGetInteger(0, CHART_WIDTH_IN_PIXELS);
-   int chH    = (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS);
-   int x0     = (InpPos == POS_TR || InpPos == POS_BR) ? chW - W - InpX : InpX;
-   int y0     = (InpPos == POS_BL || InpPos == POS_BR) ? chH - H - InpY : InpY;
+   Box("bg", x0, y0, W, H, CLR_BG, CLR_BORDER);
 
-//--- sfondo, barra del titolo, riquadro interno (creati in quest'ordine: stanno sotto il testo)
-   Box("bg",    x0, y0, W, H, CLR_BG, CLR_BORDER);
-   Box("title", x0 + 1, y0 + 1, W - 2, titleH - 1, CLR_TITLE, CLR_TITLE);
-   int py = y0 + titleH + pad;
-   Box("panel", x0 + pad / 2, py, W - pad, panelH, CLR_PANEL, CLR_BORDER);
-
-   Txt("t", x0 + pad, y0 + titleH / 2, "CURRENCY STRENGTH", clrWhite, ANCHOR_LEFT, fs + 3, true);
-   string tf = StringSubstr(EnumToString(g_tf), 7);
-   Txt("st", x0 + W - pad, y0 + titleH / 2, g_ready ? tf + " | Live" : g_status,
-       g_ready ? CLR_UP : clrOrange, ANCHOR_RIGHT, fs, false);
-
-   int xl = x0 + pad + pad / 2;
-   Txt("sec", xl, py + secH / 2, "REAL-TIME CURRENCY STRENGTH", clrWhite, ANCHOR_LEFT, fs + 2, true);
-
-   string row[4] = {"Trend", "Strength", "Momentum", "Volatility"};
-   int y = py + secH + rowH / 2;
-   for(int r = 0; r < 4; r++, y += rowH)
+//--- intestazione: timeframe (verde = dati pronti) e valute colorate dal trend
+   int y = y0 + pad + rowH / 2;
+   Txt("st", xl, y, g_ready ? StringSubstr(EnumToString(g_tf), 7) : "...",
+       g_ready ? CLR_UP : clrOrange, ANCHOR_LEFT, fs, false);
+   ObjectSetString(0, PFX + "st", OBJPROP_TOOLTIP, g_ready ? "Live" : g_status);
+   for(int c = 0; c < n; c++)
      {
-      Txt("l" + IntegerToString(r), xl, y, row[r], CLR_LABEL, ANCHOR_LEFT, fs, false);
+      bool ok = g_ready && g_colLeg[c] != -2;
+      Txt("h" + IntegerToString(c), xc + c * colW, y, g_col[c],
+          ok ? TrendColor(g_str[c]) : CLR_FLAT, ANCHOR_CENTER, fs, true);
+     }
+
+//--- Forza (grande), Mom, Vol
+   int ys[3];
+   ys[0] = y + rowH / 2 + strH / 2;
+   ys[1] = ys[0] + strH / 2 + rowH / 2;
+   ys[2] = ys[1] + rowH;
+   for(int r = 0; r < 3; r++)
+     {
+      Txt("l" + IntegerToString(r), xl, ys[r], row[r], CLR_LABEL, ANCHOR_LEFT, fs, false);
       for(int c = 0; c < n; c++)
         {
-         int    x   = xl + labelW + c * colW;
          bool   ok  = g_ready && g_colLeg[c] != -2;
-         color  tc  = ok ? TrendColor(g_str[c]) : CLR_FLAT;
          string txt = "-";
          color  clr = clrWhite;
-         switch(r)
-           {
-            case 0:
-               txt = g_col[c];
-               clr = tc;
-               break;
-            case 1:
-               if(ok)
+         if(ok)
+            switch(r)
+              {
+               case 0:
                   txt = (MathAbs(g_str[c]) < 0.05) ? "+0.0" : StringFormat("%+.1f", g_str[c]);
-               clr = tc;
-               break;
-            case 2:
-               if(ok)
+                  clr = TrendColor(g_str[c]);
+                  break;
+               case 1:
                   txt = DoubleToString(g_mom[c], 1);
-               break;
-            default:
-               if(ok)
-                  txt = DoubleToString(g_vol[c], 2);
-               break;
-           }
-         Txt("v" + IntegerToString(r) + "_" + IntegerToString(c), x, y, txt, clr, ANCHOR_LEFT, fs, r == 0);
+                  break;
+               default:
+                  txt = DoubleToString(g_vol[c], 3);
+                  break;
+              }
+         Txt("v" + IntegerToString(r) + "_" + IntegerToString(c), xc + c * colW, ys[r], txt, clr,
+             ANCHOR_CENTER, r == 0 ? fb : fs, r == 0);
         }
      }
 
