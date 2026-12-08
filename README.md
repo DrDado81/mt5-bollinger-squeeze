@@ -44,7 +44,7 @@ Indicatore sul grafico che analizza la lista di simboli (aggiungere il suffisso 
 
 ## Dashboard `CurrencyStrengthDash.mq5`
 
-Replica grafica della scheda STRENGTH di una dashboard di forza valutaria: barra del titolo, riquadro "REAL-TIME CURRENCY STRENGTH", una colonna per valuta (`InpColumns`, default `USD,EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU`; per esempio `USD,XAU` per vedere solo oro e dollaro) e quattro righe, più il grafico del percorso della Strength (`InpPathCcy`, default XAU in oro e USD in blu, ultime `InpPathBars` = 60 barre). Si aggiorna ogni `InpRefreshMs` ms (default 250) e a ogni tick del grafico, usando il prezzo attuale (barra in formazione inclusa). Calcola su `InpTF` (default M1), qualunque sia il timeframe del grafico. È autonomo: non usa include.
+Replica grafica della scheda STRENGTH di una dashboard di forza valutaria: barra del titolo, riquadro "REAL-TIME CURRENCY STRENGTH", una colonna per valuta (`InpColumns`, default `USD,XAU`; `USD,EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU` per tutte le colonne dell'originale. Le valute di `InpBasket` entrano comunque nel calcolo anche senza colonna) e quattro righe, più il grafico del percorso della Strength (`InpPathCcy`, default XAU in oro e USD in blu, ultime `InpPathBars` = 60 barre). Si aggiorna ogni `InpRefreshMs` ms (default 250) e a ogni tick del grafico, usando il prezzo attuale (barra in formazione inclusa). Calcola su `InpTF` (default M1), qualunque sia il timeframe del grafico. È autonomo: non usa include.
 
 | Riga | Lettura |
 |---|---|

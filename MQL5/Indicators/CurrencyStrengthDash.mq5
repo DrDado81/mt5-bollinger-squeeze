@@ -2,7 +2,8 @@
 //|                                         CurrencyStrengthDash.mq5 |
 //|  Replica della scheda STRENGTH di una dashboard di forza delle   |
 //|  valute: righe Trend / Strength / Momentum / Volatility, una     |
-//|  colonna per valuta (default USD EUR GBP JPY CHF AUD NZD CAD XAU)|
+//|  colonna per valuta (default USD e XAU; le altre valute del      |
+//|  paniere entrano comunque nel calcolo, senza colonna),          |
 //|  aggiornata in tempo reale (prezzo attuale incluso), più il      |
 //|  grafico del percorso della Strength (default XAU e USD).        |
 //|                                                                  |
@@ -27,7 +28,7 @@
 //|  Descrive cosa sta succedendo adesso: non è una previsione.      |
 //+------------------------------------------------------------------+
 #property copyright   "Dario"
-#property version     "1.10"
+#property version     "1.20"
 #property description "Forza delle valute e dell'oro in tempo reale (Trend / Strength / Momentum / Volatility + percorso)"
 
 #property indicator_chart_window
@@ -46,7 +47,7 @@ enum ENUM_DASH_POS
 
 //--- input
 input group "Simboli"
-input string          InpColumns      = "USD,EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU"; // Colonne mostrate (in ordine)
+input string          InpColumns      = "USD,XAU";                            // Colonne mostrate (in ordine, es. USD,EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU)
 input string          InpBasket       = "EUR,GBP,JPY,CHF,AUD,NZD,CAD";         // Paniere per la media (oltre a USD)
 input string          InpGold         = "XAUUSD";                             // Simbolo oro
 input string          InpSuffix       = "";                                   // Suffisso broker (es. .r, m)
@@ -559,7 +560,7 @@ void Render()
    if(nPath > 0)
      {
       int ty = py + secH + rowH * 4 + pathT / 2;
-      Txt("pt", xl, ty, "Strength path (" + IntegerToString(InpPathBars) + " x " + tf + ")", CLR_LABEL, ANCHOR_LEFT, fs, false);
+      Txt("pt", xl, ty, "Path " + IntegerToString(InpPathBars) + " x " + tf, CLR_LABEL, ANCHOR_LEFT, fs, false);
       int lx = x0 + W - pad - pad / 2;
       for(int p = nPath - 1; p >= 0; p--)
         {
