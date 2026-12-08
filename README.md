@@ -44,18 +44,18 @@ Indicatore sul grafico che analizza la lista di simboli (aggiungere il suffisso 
 
 ## Dashboard `CurrencyStrengthDash.mq5`
 
-Replica grafica della scheda STRENGTH di una dashboard di forza valutaria: barra del titolo, riquadro "REAL-TIME CURRENCY STRENGTH", una colonna per valuta (`InpColumns`, default `USD,XAU`; `USD,EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU` per tutte le colonne dell'originale. Le valute di `InpBasket` entrano comunque nel calcolo anche senza colonna) e quattro righe, più il grafico del percorso della Strength (`InpPathCcy`, default XAU in oro e USD in blu, ultime `InpPathBars` = 60 barre). Si aggiorna ogni `InpRefreshMs` ms (default 250) e a ogni tick del grafico, usando il prezzo attuale (barra in formazione inclusa). Calcola su `InpTF` (default M1), qualunque sia il timeframe del grafico. È autonomo: non usa include.
+Replica grafica della scheda STRENGTH di una dashboard di forza valutaria: barra del titolo, riquadro "REAL-TIME CURRENCY STRENGTH", una colonna per valuta (`InpColumns`, default `USD,XAU`; `USD,EUR,GBP,JPY,CHF,AUD,NZD,CAD,XAU` per tutte le colonne dell'originale. Le valute di `InpBasket` entrano comunque nel calcolo anche senza colonna) e quattro righe. Le misure del pannello derivano dalla dimensione reale dei testi, quindi restano allineate anche con il ridimensionamento dello schermo di Windows oltre il 100%. Si aggiorna ogni `InpRefreshMs` ms (default 250) e a ogni tick del grafico, usando il prezzo attuale (barra in formazione inclusa). Calcola su `InpTF` (default M1), qualunque sia il timeframe del grafico. È autonomo: non usa include.
 
 | Riga | Lettura |
 |---|---|
 | **Trend** | Nome della valuta colorato: verde = Strength positiva, rosso = negativa, grigio = neutra (entro ±`InpNeutral`). |
-| **Strength** | 0 = neutro, ±1 = movimento normale, ±2 o più = forte. Stesso colore del Trend. Freccia ▲/▼/→: la Strength sta salendo, scendendo o è stabile (variazione nelle ultime `InpSmooth` barre oltre ±`InpArrowMin`). |
+| **Strength** | 0 = neutro, ±1 = movimento normale, ±2 o più = forte. Stesso colore del Trend. |
 | **Momentum** | Scala 0–10, 5 = neutro. |
 | **Volatility** | Variazione % quadratica media per barra delle ultime `InpVolShort` barre (oro più alto delle valute). |
 
 - **Dati**: lo storico prezzi del terminale MT5 su cui gira (broker collegato). Usa `XAUUSD` e i cross con USD (`EURUSD`, `GBPUSD`, `USDJPY`, `USDCHF`, `AUDUSD`, `NZDUSD`, `USDCAD`). Li aggiunge da solo al Market Watch. Se il broker usa nomi con suffisso, impostare `InpSuffix`. Una valuta senza simbolo viene esclusa, con un messaggio nel log.
 - **Indice**: ogni valuta viene espressa in USD con un ln del prezzo, e USD vale 0. L'indice è il valore meno la media del paniere `InpBasket` + USD, cioè un paniere equipesato in stile DXY. L'oro entra nella media solo se `InpGoldInBasket = true`.
-- **Strength**: variazione dell'indice in `InpStrLen` barre (default 10), divisa per la variazione normale (scarto quadratico medio per barra delle ultime `InpVolLen` barre chiuse × √`InpStrLen`), poi smussata barra per barra con EMA(`InpSmooth`, default 5); l'ultimo punto usa il prezzo attuale. Il grafico del percorso disegna questa stessa serie, con griglia a ±1 e ±2.
+- **Strength**: variazione dell'indice in `InpStrLen` barre (default 10), divisa per la variazione normale (scarto quadratico medio per barra delle ultime `InpVolLen` barre chiuse × √`InpStrLen`), poi smussata barra per barra con EMA(`InpSmooth`, default 5); l'ultimo punto usa il prezzo attuale.
 - **Momentum**: RSI(`InpMomLen`) dell'indice diviso 10.
 
 Descrive cosa sta succedendo adesso, non è una previsione. L'aspetto replica l'originale; le formule no, perché quelle del vecchio indicatore con licenza non sono note, quindi i valori non coincidono con i suoi.
