@@ -48,17 +48,17 @@ Micro-dashboard di forza valutaria: una colonna per valuta (`InpColumns`, defaul
 
 | Riga | Lettura |
 |---|---|
-| **Intestazione (trend)** | Nome della valuta colorato: verde = Strength positiva, rosso = negativa, grigio = neutra (entro ±`InpNeutral`). |
-| **Forza** | 0 = neutro, ±1 = movimento normale, ±2 o più = forte. Stesso colore del Trend. |
+| **Intestazione (trend)** | Nome della valuta colorato: verde = Forza positiva, rosso = negativa, grigio = neutra (entro ±`InpNeutral`). |
+| **Forza** | 0 = neutro, ±1 = movimento normale, ±2 o più = forte. Stesso colore dell'intestazione. |
 | **Mom** | Scala 0–10, 5 = neutro. |
 | **Vol** | Variazione % quadratica media per barra delle ultime `InpVolShort` barre (oro più alto delle valute). |
 
 - **Dati**: lo storico prezzi del terminale MT5 su cui gira (broker collegato). Usa `XAUUSD` e i cross con USD (`EURUSD`, `GBPUSD`, `USDJPY`, `USDCHF`, `AUDUSD`, `NZDUSD`, `USDCAD`). Li aggiunge da solo al Market Watch. Se il broker usa nomi con suffisso, impostare `InpSuffix`. Una valuta senza simbolo viene esclusa, con un messaggio nel log.
 - **Indice**: ogni valuta viene espressa in USD con un ln del prezzo, e USD vale 0. L'indice è il valore meno la media del paniere `InpBasket` + USD, cioè un paniere equipesato in stile DXY. L'oro entra nella media solo se `InpGoldInBasket = true`.
-- **Strength**: variazione dell'indice in `InpStrLen` barre (default 10), divisa per la variazione normale (scarto quadratico medio per barra delle ultime `InpVolLen` barre chiuse × √`InpStrLen`), poi smussata barra per barra con EMA(`InpSmooth`, default 5); l'ultimo punto usa il prezzo attuale.
+- **Forza**: variazione dell'indice in `InpStrLen` barre (default 10), divisa per la variazione normale (scarto quadratico medio per barra delle ultime `InpVolLen` barre chiuse × √`InpStrLen`), poi smussata barra per barra con EMA(`InpSmooth`, default 5); l'ultimo punto usa il prezzo attuale.
 - **Momentum**: RSI(`InpMomLen`) dell'indice diviso 10.
 
-Descrive cosa sta succedendo adesso, non è una previsione. L'aspetto replica l'originale; le formule no, perché quelle del vecchio indicatore con licenza non sono note, quindi i valori non coincidono con i suoi.
+Descrive cosa sta succedendo adesso, non è una previsione. Le formule sono mie: quelle del vecchio indicatore con licenza non sono note, quindi i valori non coincidono con i suoi.
 
 ## Logica EA (v1, da riallineare alle fasi quando l'indicatore è definitivo)
 
